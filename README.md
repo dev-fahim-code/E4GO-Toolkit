@@ -1,111 +1,124 @@
-# E4GO Toolkit
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/E4GO.App/Assets/e4go-logo-dark-mode.png">
+    <img src="src/E4GO.App/Assets/e4go-logo-light-mode.png" alt="E4GO" width="300">
+  </picture>
+</p>
 
-A Windows desktop toolkit for system diagnostics, maintenance, network troubleshooting, and common repair tasks. E4GO brings frequently used Windows tools into one focused interface, with clear explanations and safeguards before system changes.
+<h1 align="center">E4GO Toolkit</h1>
 
-![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0D7377)
-![.NET](https://img.shields.io/badge/.NET-8-512BD4)
-![Language](https://img.shields.io/badge/language-C%23-239120)
-![UI](https://img.shields.io/badge/UI-WPF-323232)
+<p align="center">
+  <b>Windows maintenance and troubleshooting in one native app that asks before it changes your PC.</b>
+</p>
 
-## Overview
+<p align="center">
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0D7377">
+  <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4">
+  <img alt="WPF" src="https://img.shields.io/badge/UI-WPF%20%2B%20WPF%20UI-323232">
+  <img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-0D7377">
+  <img alt="Pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
+</p>
 
-- **Native Windows app:** C#, .NET 8 and WPF, with a resizable interface and light/dark themes.
-- **Focused execution:** no background service, startup entry, scheduled task, or tray process.
-- **On-demand elevation:** administrator access is requested only when a selected action requires it.
-- **Safety first:** read-only mode, clear action descriptions, confirmation before changes, and an additional typed confirmation for destructive operations.
-- **Action output and logging:** view command output while an action runs, cancel supported operations, and review the action log in Settings.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#safety-model">Safety model</a> ·
+  <a href="#build-and-run">Build and run</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#known-limitations">Known limitations</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
+    <img src="docs/screenshots/dashboard-light.png" alt="E4GO Toolkit dashboard" width="900">
+  </picture>
+</p>
+
+> [!WARNING]
+> **Pre-release software.** Version 1.3.0 with the new interface has not been validated on real Windows 10 or 11 PCs. Try it on a test machine or virtual machine first.
+
+## Why E4GO
+
+Windows repair, cleanup and diagnostic tools are spread across terminals, control panels and settings pages. E4GO brings them into one window, shows their output live and labels every action that changes your system.
+
+- **You stay in control.** Changes need confirmation, and read-only mode blocks them entirely.
+- **Admin only when needed.** The app starts as a standard user; you choose when to restart it as administrator.
+- **Nothing lingers.** No startup entry, background service, scheduled task or tray process.
+- **No telemetry.** The network is used only by the tools you run, such as winget, ping and DISM.
+- **Live output with Cancel**, plus optional export of results to a text file.
+- **Dark and light themes** that follow your Windows setting.
 
 ## Features
 
-| Area | Capabilities |
+| Area | What you can do |
 |---|---|
-| **Dashboard** | System summary and shortcuts to key sections |
-| **System Information** | Windows and hardware details, graphics adapters, hotfixes, signed drivers, and installed applications |
-| **Network Tools** | Adapter and connection diagnostics, ping and DNS tests, DNS presets/custom IPv4, DHCP restore, DNS backup/restore, IP renew, Winsock reset, and DNS cache flush |
-| **System Repair** | SFC, DISM, guided repair, CHKDSK scan, and restore-point creation |
-| **Cleanup & Optimization** | Temporary-file preview and cleanup, thumbnail cache, browser cache cleanup, and Recycle Bin management |
-| **Updates & Packages** | Windows Update status and reset, winget app updates, and installed-app list export/import |
-| **Processes & Services** | Process and service information, startup entry controls, and guarded service management |
-| **Disk & Storage** | Drive and volume information and supported physical-disk health details |
-| **Security & Defender** | Defender status and scans, firewall information, local administrator review, and security indicators |
-| **Intrusion Check** | Review of listeners, startup entries, non-Microsoft scheduled tasks, selected process paths, and recent Defender detections |
-| **Gaming & Crash Fix** | Recent application crashes/hangs, GPU and driver details, DirectX and Visual C++ information, shader-cache cleanup, and troubleshooting guidance |
-| **Hardware Monitor** | On-demand CPU, memory, GPU, disk, and available temperature readings |
+| **System Information** | View Windows and hardware details, graphics adapters, recent updates, drivers and installed apps |
+| **Network Tools** | Inspect adapters and connections, test DNS and latency, flush DNS, renew IP, reset Winsock and TCP/IP, switch DNS provider (Cloudflare, Google, Quad9, AdGuard, custom or automatic) |
+| **System Repair** | Run SFC, DISM, a guided DISM + SFC repair and a CHKDSK scan; create a restore point |
+| **Updates & Packages** | Check pending restarts, update selected apps with winget, export and import your app list, reset Windows Update components |
+| **Cleanup & Optimization** | Clear old temp files, thumbnail cache, Edge / Chrome / Firefox / Brave caches and the Recycle Bin |
+| **Processes & Services** | See top processes, switch startup entries on or off, manage services (core and security services are protected) |
+| **Disk & Storage** | Check drive space, volumes and physical disk health |
+| **Security & Defender** | Review Defender, firewall and administrator accounts, run a security audit, start or stop Defender scans |
+| **Intrusion Check** | Review listeners, startup entries, scheduled tasks and suspicious process locations (read-only) |
+| **Gaming & Crash Fix** | Read recent crash events, check GPU drivers, DirectX and Visual C++ runtimes, clear shader caches |
+| **Hardware Monitor** | Take one-off CPU, memory, GPU, disk and temperature readings |
+| **Settings** | Read-only mode, action log, settings backup and restore, clean uninstall |
 
-Some hardware readings depend on driver support. CPU temperature may require a third-party sensor driver; E4GO does not install one.
+**Planned:** *Files & Folders* and *Windows Tools* appear in the app as placeholders.
 
-### Not yet implemented
+## Screenshots
 
-- Files & Folders utilities
-- Windows Tools shortcuts
-- Search within the action log
-- Desktop notifications
-- Custom-folder Defender scans
-- Continuous hardware monitoring
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/network-tools.png" alt="Network Tools page"><br><sub><b>Network Tools</b>: checks and labelled repairs</sub></td>
+    <td width="50%"><img src="docs/screenshots/system-repair.png" alt="System Repair page"><br><sub><b>System Repair</b>: SFC, DISM and CHKDSK</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/cleanup.png" alt="Cleanup page"><br><sub><b>Cleanup</b>: preview first, then delete</sub></td>
+    <td width="50%"><img src="docs/screenshots/confirm-dialog.png" alt="Type YES confirmation dialog"><br><sub><b>Destructive actions</b> require typing YES</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots are preview renders made under Wine on Linux. Fonts and window borders differ on Windows.</sub>
 
 ## Safety model
 
-E4GO is designed to make system actions understandable and deliberate:
+Every action declares a risk level and runs through a single gate.
 
-1. Diagnostic checks are read-only.
-2. Actions that change Windows are identified and explained before they run.
-3. Confirmation dialogs default to **Cancel**; destructive actions also require typing **YES**.
-4. Read-only mode blocks actions that change the PC.
-5. UAC elevation is requested only when needed.
-6. Restore-point creation is offered before selected repair and reset operations.
-7. DNS settings are backed up per adapter before changes.
-8. Cleanup operations are limited to their intended cache or temporary folders and skip linked folders/files where supported.
+| Risk level | Label in the app | Before it runs |
+|---|---|---|
+| Read-only check | *(none)* | Runs directly |
+| Changes the PC | `Changes PC` | Confirmation that defaults to not running |
+| Destructive | `Hard to undo` | You must type `YES` |
 
-Security and intrusion findings are indicators for further investigation, not proof that a PC is compromised. E4GO does not disable antivirus or other security protections.
+- **Read-only mode** is enforced in the core executor, not just hidden in the interface.
+- **A restore point is offered** before the Winsock reset, SFC, DISM restore, guided repair and Windows Update reset.
+- **DNS settings are backed up** per adapter before each change.
+- **Cleanups are conservative.** Temp cleanup only removes files unchanged for 2 days and does not follow folder links.
+- **Windows system tools run from System32**, so a look-alike file beside the app is not picked up.
+- **Security checks never change security settings.** A Defender scan can still quarantine or remove what it detects.
 
-## Requirements
+## Build and run
 
-### Run the application
+There is no packaged release yet, so build from source.
 
-- Windows 10 or Windows 11.
-- The .NET 8 Desktop Runtime is required for framework-dependent builds. A self-contained publish includes the runtime.
+### Requirements
 
-### Build from source
+- Windows 10 or Windows 11
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), or Visual Studio 2022 with the **.NET desktop development** workload
+- Internet access for the first restore ([WPF UI](https://github.com/lepoco/wpfui) 4.3.0 from nuget.org)
+- winget, for the app update features
 
-- .NET 8 SDK.
-- Visual Studio 2022 with the **.NET desktop development** workload, or the .NET CLI.
-- Internet access for the initial NuGet restore. The WPF application uses [WPF UI 4.3.0](https://github.com/lepoco/wpfui) (MIT license).
+### Run from source
 
-## Getting started
-
-Clone the repository:
-
-```powershell
-git clone https://github.com/dev-fahim-code/E4GO-Toolkit.git
-cd E4GO-Toolkit
-```
-
-Restore and run:
+From the repository root:
 
 ```powershell
-dotnet restore .\E4GO.sln
 dotnet run --project .\src\E4GO.App\E4GO.App.csproj
 ```
 
-## Run tests
-
-The Core test project uses a lightweight console test runner and does not require a separate test framework:
-
-```powershell
-dotnet run --project .\tests\E4GO.Core.Tests
-```
-
-Run a subset by including part of a test name:
-
-```powershell
-dotnet run --project .\tests\E4GO.Core.Tests -- Gate
-```
-
-The runner returns a non-zero exit code when a test fails. Tests that require Windows or PowerShell are reported as skipped when those requirements are unavailable.
-
-## Publish a self-contained executable
-
-Run the following on Windows:
+### Publish a single self-contained EXE
 
 ```powershell
 dotnet publish .\src\E4GO.App\E4GO.App.csproj `
@@ -113,34 +126,70 @@ dotnet publish .\src\E4GO.App\E4GO.App.csproj `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-The executable is generated at:
+Output: `src\E4GO.App\bin\Release\net8.0-windows\win-x64\publish\E4GO.exe`
 
-```text
-src\E4GO.App\bin\Release\net8.0-windows\win-x64\publish\E4GO.exe
+Use `-r win-arm64` for Windows on ARM. The EXE is not code-signed, so SmartScreen is likely to warn when you run a downloaded copy.
+
+### Run the tests
+
+```powershell
+dotnet run --project .\tests\E4GO.Core.Tests
 ```
 
-For Windows on ARM64, replace `win-x64` with `win-arm64`.
+Add part of a test name to run a subset, for example `-- Gate`. The exit code is non-zero if a test fails. Tests that need PowerShell or a real Windows PC are reported as `SKIP` when unavailable.
 
-## Project structure
+## Data and privacy
+
+E4GO keeps its data in `%APPDATA%\E4GO`:
+
+| File | Contents |
+|---|---|
+| `settings.ini` | Read-only mode and logging preferences |
+| `glowup.log` | Which actions ran and how they ended, never their output. Can be turned off or cleared |
+| `dns-backups.json` | Previous DNS settings for each adapter |
+
+**Settings > Clean uninstall** can back up your settings and log, then remove the data folder and the program.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["E4GO.App<br/>WPF pages and dialogs"] --> EX["ActionExecutor<br/>(E4GO.Core)"]
+    EX --> G["Read-only and<br/>admin checks"]
+    G --> C["Confirmation<br/>(changes only)"]
+    C --> R["Run"]
+    R --> L["Action log"]
+```
 
 ```text
-E4GO-Toolkit/
+E4GO.sln
 ├── src/
-│   ├── E4GO.App/          # WPF application and user interface
-│   └── E4GO.Core/         # Actions, safety rules, execution, and services
-├── tests/
-│   └── E4GO.Core.Tests/   # Core logic and integration-oriented tests
-├── docs/                  # Audit, implementation, and integration notes
-├── E4GO.sln
-└── README.md
+│   ├── E4GO.Core/          Platform-neutral logic: actions, gate, process runner, storage
+│   └── E4GO.App/           WPF interface: pages, dialogs, theming
+├── tests/E4GO.Core.Tests/  Dependency-free test runner
+├── tools/                  Original E4GO batch toolkit
+└── docs/                   Plans, reports and screenshots
 ```
 
-## Current status
+Actions are defined in `src/E4GO.Core/Actions`, separately from the interface, so they can be tested without a window. All changes to Windows go through `ActionExecutor`.
 
-The repository is at **version 1.3.0**. The current UI redesign and merged feature set have been built and checked in a Linux/.NET 8 development environment, but the application has **not yet been validated on physical Windows 10 or Windows 11 systems**. Windows-specific behavior, UAC flows, hardware readings, and real system-changing operations still need testing on supported Windows machines before a production release.
+## Known limitations
 
-See the [changelog](CHANGELOG.md) for version history and [integration report](docs/INTEGRATION-REPORT.md) for verification details and known limitations.
+- Hardware readings are one-off, not live. CPU temperature needs a third-party sensor driver, which the app does not install. AMD and Intel GPU temperatures are not available.
+- Intrusion Check and the security audit show indicators, not proof of compromise or compliance.
+- Driver download links are shown as text.
+- If you elevate with a different administrator account, per-user cleanups act on that account.
+- The batch toolkit in `tools/` shares `settings.ini` and the log with the app, but **does not enforce read-only mode**.
 
-## License
+## Documentation
 
-No license file is currently included in this repository. Unless a license is added, the default copyright rules apply and reuse or redistribution is not automatically granted.
+- [Changelog](CHANGELOG.md)
+- [Implementation plan](docs/IMPLEMENTATION-PLAN.md)
+- [Integration and testing report](docs/INTEGRATION-REPORT.md)
+
+## Credits and license
+
+- [WPF UI](https://github.com/lepoco/wpfui), MIT License, © Leszek Pomianowski and WPF UI Contributors
+- The batch toolkit incorporates BetterCMD (MIT License)
+
+No license has been chosen for this project yet.
