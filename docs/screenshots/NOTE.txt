@@ -1,0 +1,2 @@
+Rendered under Wine on Linux with substitute fonts, running as administrator, with empty data.
+Not a real Windows capture: expect differences in fonts, title bar and dialog borders.

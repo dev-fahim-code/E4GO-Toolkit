@@ -1,0 +1,134 @@
+<Application x:Class="E4GO.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- WPF UI styles the standard controls. ThemeManager switches the theme and sets the E4GO accent. -->
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark"/>
+                <ui:ControlsDictionary/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Color x:Key="BackgroundColor">#212121</Color>
+            <Color x:Key="PanelColor">#323232</Color>
+            <Color x:Key="AccentColor">#0D7377</Color>
+            <Color x:Key="HighlightColor">#14FFEC</Color>
+            <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}"/>
+            <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}"/>
+            <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
+            <SolidColorBrush x:Key="HighlightBrush" Color="{StaticResource HighlightColor}"/>
+            <SolidColorBrush x:Key="TextBrush" Color="#F2F5F5"/>
+            <SolidColorBrush x:Key="MutedBrush" Color="#A9B2B2"/>
+            <SolidColorBrush x:Key="BorderBrush" Color="#454545"/>
+            <SolidColorBrush x:Key="ConsoleBrush" Color="#191D1D"/>
+            <SolidColorBrush x:Key="SidebarBrush" Color="#252525"/>
+            <SolidColorBrush x:Key="BarBrush" Color="#282828"/>
+            <SolidColorBrush x:Key="ChipBrush" Color="#2F2F2F"/>
+            <SolidColorBrush x:Key="ChipAccentBrush" Color="#263B39"/>
+
+            <!-- WPF UI's dark theme puts black on the accent. On E4GO teal, white reads better (5.6:1 against 3.7:1). -->
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#E6FFFFFF"/>
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForeground" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF"/>
+
+            <!-- Destructive actions: a neutral button with red text, so a page of them does not turn into a red block. -->
+            <Style x:Key="DangerButtonStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
+                <Setter Property="MouseOverBorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
+            </Style>
+
+            <!-- Compact rows for the panel lists. WPF UI's default row is much taller and puts dark text on a solid accent. -->
+            <Style x:Key="PanelListItemStyle" TargetType="ListBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Bd" CornerRadius="4" Background="Transparent">
+                                <Grid>
+                                    <Border x:Name="Pill" Width="3" Height="14" CornerRadius="1.5" HorizontalAlignment="Left"
+                                            Background="{DynamicResource HighlightBrush}" Visibility="Collapsed"/>
+                                    <ContentPresenter Margin="10,4" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChipBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChipAccentBrush}"/>
+                                    <Setter TargetName="Pill" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- WPF UI's ListBox template draws no surface, which hides an empty list. This one keeps background and border. -->
+            <Style x:Key="PanelListStyle" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="ItemContainerStyle" Value="{StaticResource PanelListItemStyle}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBox">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="4">
+                                <!-- Passive: the mouse wheel moves the page once the list cannot scroll further. -->
+                                <ui:PassiveScrollViewer Focusable="False"
+                                                        CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                                        HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                                        VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                                    <ItemsPresenter/>
+                                </ui:PassiveScrollViewer>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Sidebar entry. A RadioButton, so screen readers announce which page is selected. -->
+            <Style x:Key="NavItemStyle" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="GroupName" Value="Navigation"/>
+                <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" CornerRadius="4" Background="Transparent">
+                                <Grid>
+                                    <Border x:Name="Pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
+                                            Background="{DynamicResource HighlightBrush}" Visibility="Collapsed"/>
+                                    <ContentPresenter Margin="12,0,8,0" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChipBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChipAccentBrush}"/>
+                                    <Setter TargetName="Pill" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

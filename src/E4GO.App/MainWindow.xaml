@@ -1,0 +1,91 @@
+<Window x:Class="E4GO.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="E4GO Toolkit" Width="1100" Height="700"
+        MinWidth="900" MinHeight="620"
+        WindowStartupLocation="Manual"
+        WindowStyle="SingleBorderWindow"
+        ResizeMode="CanResize"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        UseLayoutRounding="True"
+        Background="{DynamicResource BackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True">
+                <Image DockPanel.Dock="Top" Source="{DynamicResource LogoSource}" Height="44" HorizontalAlignment="Left" Margin="20,14,16,8"
+                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="E4GO Toolkit"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,4,8,8">
+                    <StackPanel x:Name="FooterNavigationPanel"/>
+                    <TextBlock x:Name="VersionText" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="12,6,0,0"/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel x:Name="NavigationPanel" Margin="8,0,8,4"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="30"/>
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Background="{DynamicResource BarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                <DockPanel Margin="24,0,16,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border x:Name="ReadOnlyBadge" Background="{DynamicResource ChipAccentBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,8,0"
+                                Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="LockClosed16" Foreground="{DynamicResource HighlightBrush}" Margin="0,0,6,0"/>
+                                <TextBlock Text="Read-only" Foreground="{DynamicResource HighlightBrush}" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="AdminBadge" Background="{DynamicResource ChipBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,8,0"
+                                Visibility="Collapsed">
+                            <TextBlock Text="Administrator" Foreground="{DynamicResource HighlightBrush}" FontSize="12"/>
+                        </Border>
+                        <ui:Button x:Name="ElevateButton" Content="Restart as admin" Icon="{ui:SymbolIcon ShieldKeyhole16}" Margin="0,0,8,0"
+                                   Visibility="Collapsed" Click="ElevateButton_Click"
+                                   ToolTip="Close this window and reopen E4GO Toolkit with administrator rights"/>
+                        <ui:Button x:Name="CancelButton" Content="Cancel" Icon="{ui:SymbolIcon Dismiss24}" Margin="0,0,8,0"
+                                   Visibility="Collapsed" Click="CancelButton_Click"
+                                   ToolTip="Stop the action that is running"/>
+                        <ui:Button x:Name="RefreshButton" Icon="{ui:SymbolIcon ArrowSync24}" Click="RefreshButton_Click"
+                                   ToolTip="Refresh this page" AutomationProperties.Name="Refresh"/>
+                    </StackPanel>
+                    <TextBlock x:Name="PageTitle" Text="Dashboard" FontSize="18" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer x:Name="PageScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <!-- One capped column: rows stay readable on wide screens and stay aligned with the page title. -->
+                <Grid Margin="24,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="1320"/>
+                    </Grid.ColumnDefinitions>
+                    <ContentControl x:Name="PageContent" IsTabStop="False"/>
+                </Grid>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" Background="{DynamicResource BarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+                <DockPanel Margin="16,0">
+                    <ProgressBar x:Name="BusyIndicator" DockPanel.Dock="Left" Width="90" Margin="0,0,10,0" IsIndeterminate="True"
+                                 Foreground="{DynamicResource HighlightBrush}" Visibility="Collapsed"/>
+                    <!-- Docked before the status text: the last child fills the bar and would ignore its Dock. -->
+                    <TextBlock DockPanel.Dock="Right" Text="Windows 10 / 11, admin on demand" Foreground="{DynamicResource MutedBrush}"
+                               FontSize="11" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusText" Text="Ready" Foreground="{DynamicResource MutedBrush}" FontSize="11"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
