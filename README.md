@@ -29,8 +29,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
-    <img src="docs/screenshots/dashboard-light.png" alt="E4GO Toolkit dashboard" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/01-dashboard.png">
+    <img src="docs/screenshots/08-dashboard-light.png" alt="E4GO Toolkit dashboard" width="900">
   </picture>
 </p>
 
@@ -71,12 +71,12 @@ Windows repair, cleanup and diagnostic tools are spread across terminals, contro
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/network-tools.png" alt="Network Tools page"><br><sub><b>Network Tools</b>: checks and labelled repairs</sub></td>
-    <td width="50%"><img src="docs/screenshots/system-repair.png" alt="System Repair page"><br><sub><b>System Repair</b>: SFC, DISM and CHKDSK</sub></td>
+    <td width="50%"><img src="docs/screenshots/02-network-tools.png" alt="Network Tools page"><br><sub><b>Network Tools</b>: checks and labelled repairs</sub></td>
+    <td width="50%"><img src="docs/screenshots/03-system-repair.png" alt="System Repair page"><br><sub><b>System Repair</b>: SFC, DISM and CHKDSK</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/cleanup.png" alt="Cleanup page"><br><sub><b>Cleanup</b>: preview first, then delete</sub></td>
-    <td width="50%"><img src="docs/screenshots/confirm-dialog.png" alt="Type YES confirmation dialog"><br><sub><b>Destructive actions</b> require typing YES</sub></td>
+    <td width="50%"><img src="docs/screenshots/04-cleanup.png" alt="Cleanup page"><br><sub><b>Cleanup</b>: preview first, then delete</sub></td>
+    <td width="50%"><img src="docs/screenshots/07-confirm-dialog.png" alt="Type YES confirmation dialog"><br><sub><b>Destructive actions</b> require typing YES</sub></td>
   </tr>
 </table>
 
