@@ -56,9 +56,15 @@ jobs:
     steps:
       - name: Download the build
         run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name E4GO-win-x64 --dir out
-      - name: Create the release
+      # A release published on the website already exists by now, so only the EXE is added to it.
+      - name: Attach E4GO.exe to the release
         run: |
-          gh release create "$GITHUB_REF_NAME" "$(find out -name E4GO.exe)" \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
-            --title "E4GO Toolkit $GITHUB_REF_NAME" \
-            --notes "Pre-release: not yet tested on real Windows 10 or 11. Turn on Read-only mode in Settings before trying it. The EXE is unsigned, so Windows may warn you."
+          exe="$(find out -name E4GO.exe)"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$exe" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$exe" \
+              --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+              --title "E4GO Toolkit $GITHUB_REF_NAME" \
+              --notes "Pre-release: not yet tested on real Windows 10 or 11. Turn on Read-only mode in Settings before trying it. The EXE is unsigned, so Windows may warn you."
+          fi
