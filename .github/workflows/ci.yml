@@ -24,3 +24,20 @@ jobs:
         run: dotnet build E4GO.sln -c Release
       - name: Test
         run: dotnet run --project tests/E4GO.Core.Tests -c Release --no-build
+      # Same command as the README, so the download matches a local publish.
+      - name: Publish E4GO.exe
+        if: github.event_name != 'pull_request'
+        run: >-
+          dotnet publish src/E4GO.App/E4GO.App.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+      - name: Upload E4GO.exe
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: E4GO-win-x64
+          path: |
+            src/E4GO.App/bin/Release/net8.0-windows/win-x64/publish/
+            !**/*.pdb
+          if-no-files-found: error
+          # Short retention keeps old builds from filling the private repo's storage quota.
+          retention-days: 7
