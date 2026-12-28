@@ -71,6 +71,8 @@ public static class CleanUninstall
     public static bool DeleteDataDirectory(string dataDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
+        // An empty AppData would leave just "E4GO", which would delete a folder wherever the app happens to run.
+        if (!Path.IsPathFullyQualified(dataDirectory)) return false;
         try
         {
             if (Directory.Exists(dataDirectory)) Directory.Delete(dataDirectory, recursive: true);

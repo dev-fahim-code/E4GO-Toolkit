@@ -32,7 +32,43 @@ public static class WingetUpdates
     public const string CheckActionTitle = "Available app updates (winget)";
 
     /// <summary>Exactly what the existing winget checks print when winget is missing; the parser and the scripts share it.</summary>
-    public const string MissingMessage = "winget is not installed or is not available in PATH.";
+    public const string MissingMessage = "winget is not installed or is not available for this account.";
+
+    /// <summary>
+    /// PowerShell that sets <c>$wingetPath</c> (or $null) and makes the word "winget" run exactly that file, so PATH is never
+    /// searched. The path comes from the Microsoft-published App Installer package that Windows has registered for this account.
+    /// An elevated run uses only the copy under Program Files\WindowsApps, which a normal program cannot overwrite.
+    /// </summary>
+    public const string ResolveScript = """
+        function Get-ProgramFilesFolder { [Environment]::GetFolderPath('ProgramFiles') }
+        function Get-LocalAppDataFolder { [Environment]::GetFolderPath('LocalApplicationData') }
+        function Test-Elevated {
+            $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+            ([Security.Principal.WindowsPrincipal]$identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        }
+        function Resolve-Winget {
+            try {
+                $package = Get-AppxPackage -Name Microsoft.DesktopAppInstaller -ErrorAction Stop |
+                    Where-Object { $_.PublisherId -eq '8wekyb3d8bbwe' -and "$($_.SignatureKind)" -ne 'None' -and -not $_.IsDevelopmentMode } |
+                    Sort-Object { [version]$_.Version } | Select-Object -Last 1
+            } catch { return $null }
+            if (-not $package -or -not $package.InstallLocation) { return $null }
+
+            $protected = (Join-Path (Get-ProgramFilesFolder) 'WindowsApps') + [IO.Path]::DirectorySeparatorChar
+            if (-not $package.InstallLocation.StartsWith($protected, [StringComparison]::OrdinalIgnoreCase)) { return $null }
+            $exe = Join-Path $package.InstallLocation 'winget.exe'
+            if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { return $null }
+
+            # Without admin rights, start it through this package's own alias: the launch path Windows supports.
+            if (-not (Test-Elevated)) {
+                $alias = Join-Path (Get-LocalAppDataFolder) 'Microsoft/WindowsApps/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe/winget.exe'
+                if (Test-Path -LiteralPath $alias) { return $alias }
+            }
+            return $exe
+        }
+        $wingetPath = Resolve-Winget
+        if ($wingetPath) { function winget { & $wingetPath @args } }
+        """;
 
     // A winget package ID: letters, digits and . _ + - only, starting with a letter or digit. Anything else is never put in a command.
     private static readonly Regex ValidId = new(@"^[A-Za-z0-9][A-Za-z0-9._+-]{1,126}\z", RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -196,7 +232,7 @@ public static class WingetActions
 
     public const int MaxUpdatesAtOnce = 50;
 
-    private const string WingetGuard = "if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) { '" + WingetUpdates.MissingMessage + "'; exit 1 }";
+    private const string WingetGuard = WingetUpdates.ResolveScript + "\nif (-not $wingetPath) { '" + WingetUpdates.MissingMessage + "'; exit 1 }";
 
     /// <summary>Updates exactly the chosen apps, one after the other. One failing app does not stop the rest.</summary>
     public static ActionRequest UpdateSelected(IReadOnlyList<WingetPackage>? selected)

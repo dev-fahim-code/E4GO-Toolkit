@@ -10,4 +10,11 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\E4GO.Core\E4GO.Core.csproj" />
   </ItemGroup>
+  <!-- The runner has no test framework package, so without this "dotnet test" runs nothing and still reports success. -->
+  <Target Name="RunSelfContainedRunner" AfterTargets="VSTest">
+    <!-- "dotnet test" does not build a project like this on its own; without this it could run stale binaries. -->
+    <CallTarget Targets="Build" Condition="'$(VSTestNoBuild)' != 'true'" />
+    <Exec Command="dotnet &quot;$(TargetPath)&quot;" />
+  </Target>
+
 </Project>

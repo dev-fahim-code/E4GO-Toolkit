@@ -13,7 +13,10 @@ public sealed record CommandSpec(string FileName, IReadOnlyList<string> Argument
     private const string PowerShellPreamble =
         "$utf8 = [System.Text.UTF8Encoding]::new($false); " +
         "[Console]::OutputEncoding = $utf8; $OutputEncoding = $utf8; " +
-        "$ProgressPreference = 'SilentlyContinue'; ";
+        "$ProgressPreference = 'SilentlyContinue'; " +
+        // Windows PowerShell would auto-load modules from Documents (writable without admin rights), or PowerShell 7's
+        // modules when the app was started from it. Every module the scripts use ships in Windows' own folder.
+        "if ($PSVersionTable.PSEdition -eq 'Desktop') { $env:PSModulePath = $PSHOME + '\\Modules' }; ";
 
     /// <summary>
     /// Runs fixed, application-owned PowerShell without a window, profile or prompts.

@@ -8,12 +8,13 @@ namespace E4GO.Core.Maintenance;
 /// </summary>
 public sealed record CleanTarget(string Folder, string FilePattern = "*", bool Recursive = true, TimeSpan? MinAge = null);
 
-public sealed record CleanSummary(bool FolderFound, int Files, long Bytes, int Skipped)
+/// <param name="Refused">Why a folder was not touched at all (see <see cref="CleanupPathGuard"/>), or null.</param>
+public sealed record CleanSummary(bool FolderFound, int Files, long Bytes, int Skipped, string? Refused = null)
 {
     public static readonly CleanSummary Empty = new(false, 0, 0, 0);
 
     public CleanSummary Add(CleanSummary other) =>
-        new(FolderFound || other.FolderFound, Files + other.Files, Bytes + other.Bytes, Skipped + other.Skipped);
+        new(FolderFound || other.FolderFound, Files + other.Files, Bytes + other.Bytes, Skipped + other.Skipped, Refused ?? other.Refused);
 }
 
 /// <summary>
@@ -23,13 +24,14 @@ public sealed record CleanSummary(bool FolderFound, int Files, long Bytes, int S
 /// </summary>
 public static class FolderCleaner
 {
-    public static CleanSummary Scan(CleanTarget target, DateTime nowUtc, CancellationToken cancellationToken) =>
-        Walk(target, nowUtc, cancellationToken, remove: null);
+    public static CleanSummary Scan(CleanTarget target, DateTime nowUtc, CancellationToken cancellationToken,
+        CleanupPathGuard? guard = null) =>
+        Walk(target, nowUtc, cancellationToken, remove: null, guard);
 
     /// <param name="remove">How a file is deleted. Tests pass one that fails, to stand in for a locked file.</param>
     public static CleanSummary Delete(CleanTarget target, DateTime nowUtc, CancellationToken cancellationToken,
-        Action<FileInfo>? remove = null) =>
-        Walk(target, nowUtc, cancellationToken, remove ?? Remove);
+        Action<FileInfo>? remove = null, CleanupPathGuard? guard = null) =>
+        Walk(target, nowUtc, cancellationToken, remove ?? Remove, guard);
 
     private static void Remove(FileInfo file)
     {
@@ -37,13 +39,17 @@ public static class FolderCleaner
         file.Delete();
     }
 
-    private static CleanSummary Walk(CleanTarget target, DateTime nowUtc, CancellationToken cancellationToken, Action<FileInfo>? remove)
+    private static CleanSummary Walk(CleanTarget target, DateTime nowUtc, CancellationToken cancellationToken, Action<FileInfo>? remove,
+        CleanupPathGuard? guard)
     {
         ArgumentNullException.ThrowIfNull(target);
         RequireSafeFolder(target.Folder);
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!Directory.Exists(target.Folder)) return CleanSummary.Empty;
+
+        if ((guard ?? CleanupPathGuard.Current()).Refusal(target.Folder) is { } reason)
+            return new CleanSummary(true, 0, 0, 0, reason);
 
         DateTime cutoff = target.MinAge is { } age ? nowUtc - age : DateTime.MaxValue;
         int files = 0, skipped = 0;

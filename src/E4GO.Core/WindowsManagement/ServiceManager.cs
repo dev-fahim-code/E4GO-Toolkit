@@ -51,7 +51,24 @@ public static class ServiceSafety
         "WinDefend", "WdNisSvc", "Sense", "SecurityHealthService", "wscsvc", "BFE", "mpssvc",
         // Defender's core service and Web Threat Defense (phishing protection) on current Windows
         "MDCoreSvc", "webthreatdefsvc", "webthreatdefusersvc",
+        // Windows licensing and boot integrity
+        "sppsvc", "SgrmBroker",
     };
+
+    // Starting, stopping and restarting these is normal troubleshooting. Disabling one breaks a Windows feature until
+    // somebody remembers to turn it back on, so only that is refused.
+    private static readonly HashSet<string> KeepEnabled = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Windows Update
+        "wuauserv", "UsoSvc", "WaaSMedicSvc", "BITS", "DoSvc",
+        // Network status, Wi-Fi and proxy detection
+        "netprofm", "Wcmsvc", "WlanSvc", "WinHttpAutoProxySvc",
+        // Store apps, installers, saved credentials and restore points
+        "AppXSvc", "ClipSVC", "LicenseManager", "msiserver", "VaultSvc", "VSS", "swprv",
+    };
+
+    public static bool MustStayEnabled(string name) =>
+        KeepEnabled.Contains(name) || KeepEnabled.Contains(PerUserSuffix.Replace(name, string.Empty));
 
     public static bool IsProtected(string name)
     {
@@ -122,6 +139,9 @@ public static class ServiceActions
 
         if (command != ServiceCommand.Start && service.IsProtected)
             return ActionRequest.Fail($"{label} is a core Windows or security service. E4GO does not stop, restart or reconfigure it, because that can make Windows unstable or unsafe.");
+
+        if (command == ServiceCommand.SetDisabled && ServiceSafety.MustStayEnabled(service.Name))
+            return ActionRequest.Fail($"{label} is needed by Windows Update, networking, Store apps, installers or restore points. E4GO will not disable it. You can still start, stop or restart it.");
 
         if (command is ServiceCommand.Stop or ServiceCommand.Restart && !service.AcceptStop)
             return ActionRequest.Fail($"Windows does not allow {label} to be stopped.");

@@ -15,7 +15,7 @@
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0D7377">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4">
   <img alt="WPF" src="https://img.shields.io/badge/UI-WPF%20%2B%20WPF%20UI-323232">
-  <img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-0D7377">
+  <img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-0D7377">
   <img alt="Pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
 </p>
 
@@ -35,7 +35,7 @@
 </p>
 
 > [!WARNING]
-> **Pre-release software.** Version 1.3.0 with the new interface has not been validated on real Windows 10 or 11 PCs. Try it on a test machine or virtual machine first.
+> **Pre-release software.** Version 1.3.1 has not been validated on real Windows 10 or 11 PCs. Try it on a test machine or virtual machine first.
 
 ## Why E4GO
 
@@ -57,7 +57,7 @@ Windows repair, cleanup and diagnostic tools are spread across terminals, contro
 | **System Repair** | Run SFC, DISM, a guided DISM + SFC repair and a CHKDSK scan; create a restore point |
 | **Updates & Packages** | Check pending restarts, update selected apps with winget, export and import your app list, reset Windows Update components |
 | **Cleanup & Optimization** | Clear old temp files, thumbnail cache, Edge / Chrome / Firefox / Brave caches and the Recycle Bin |
-| **Processes & Services** | See top processes, switch startup entries on or off, manage services (core and security services are protected) |
+| **Processes & Services** | See top processes, switch startup entries on or off, manage services (core and security services are protected; Windows Update and other key services cannot be disabled) |
 | **Disk & Storage** | Check drive space, volumes and physical disk health |
 | **Security & Defender** | Review Defender, firewall and administrator accounts, run a security audit, start or stop Defender scans |
 | **Intrusion Check** | Review listeners, startup entries, scheduled tasks and suspicious process locations (read-only) |
@@ -97,11 +97,14 @@ Every action declares a risk level and runs through a single gate.
 - **DNS settings are backed up** per adapter before each change.
 - **Cleanups are conservative.** Temp cleanup only removes files unchanged for 2 days and does not follow folder links.
 - **Windows system tools run from System32**, so a look-alike file beside the app is not picked up.
+- **The app never looks winget up on PATH.** It is started from Microsoft's App Installer package.
+- **Another administrator account cannot clean your files by mistake.** If you elevate with a different account, per-user changes are blocked.
+- **Browser and thumbnail cache cleanup checks where a folder really leads**, and refuses system folders and other users' profiles.
 - **Security checks never change security settings.** A Defender scan can still quarantine or remove what it detects.
 
 ## Build and run
 
-There is no packaged release yet, so build from source.
+Pre-release builds of `E4GO.exe` are on the [Releases page](https://github.com/dev-fahim-code/E4GO-Toolkit/releases). To build from source instead, follow the steps below.
 
 ### Requirements
 
@@ -136,7 +139,7 @@ Use `-r win-arm64` for Windows on ARM. The EXE is not code-signed, so SmartScree
 dotnet run --project .\tests\E4GO.Core.Tests
 ```
 
-Add part of a test name to run a subset, for example `-- Gate`. The exit code is non-zero if a test fails. Tests that need PowerShell or a real Windows PC are reported as `SKIP` when unavailable.
+`dotnet test -c Release` runs the same tests. Add part of a test name to run a subset, for example `-- Gate`. The exit code is non-zero if a test fails. Tests that need PowerShell or a real Windows PC are reported as `SKIP` when unavailable.
 
 ## Data and privacy
 
@@ -178,7 +181,8 @@ Actions are defined in `src/E4GO.Core/Actions`, separately from the interface, s
 - Hardware readings are one-off, not live. CPU temperature needs a third-party sensor driver, which the app does not install. AMD and Intel GPU temperatures are not available.
 - Intrusion Check and the security audit show indicators, not proof of compromise or compliance.
 - Driver download links are shown as text.
-- If you elevate with a different administrator account, per-user cleanups act on that account.
+- If you elevate with a different administrator account, per-user changes are blocked, previews show that account's folders, and its settings (including read-only mode) apply. winget updates and imports are not blocked and run under that account.
+- Not yet checked on Windows: whether switching DNS back to automatic also resets the adapter's IPv6 DNS servers.
 - The batch toolkit in `tools/` shares `settings.ini` and the log with the app, but **does not enforce read-only mode**.
 
 ## Documentation
