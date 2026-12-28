@@ -166,15 +166,16 @@ Parts 1 and 2 describe 1.3.0. Status of the open risks listed in Part 2:
 
 The full list of changes is in `CHANGELOG.md`.
 
-| Check (Linux, .NET 8, PowerShell 7.4.6) | Result |
+| Check | Result |
 |---|---|
-| `dotnet test tests/E4GO.Core.Tests -c Release` | 320: 317 pass, 0 fail, 3 skipped (need Windows) |
-| WPF project build | Not run: the NuGet packages could not be downloaded. Syntax check only |
-| Anything on Windows 10 or 11 | Not run |
+| Tests on Linux (.NET 8, PowerShell 7.4.6) | 320: 317 pass, 0 fail, 3 skipped (need Windows) |
+| Release build of the solution, WPF included (CI, Windows Server 2025) | 0 errors, 0 warnings |
+| Tests on the same CI run (Windows PowerShell 5.1) | 320: 315 pass, 0 fail, 5 skipped |
+| The app on Windows 10 or 11 | Not run |
 
 Test on real Windows before releasing:
 
-1. Build the solution and run the tests.
+1. Publish `E4GO.exe`, start it and open every page.
 2. Run the two winget checks, update one app, export and import, both normally and elevated.
 3. As a standard user, restart as administrator with a second account: per-user cleanups must be blocked.
 4. Restart as administrator with your own account: the same cleanups must run. A normal start must not show the "different account" message

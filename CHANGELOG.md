@@ -19,7 +19,8 @@
 
 ### Verification
 - Linux, .NET 8, PowerShell 7.4.6: 320 tests, 317 pass, 3 skipped (need a real Windows PC).
-- **Not done:** the WPF project was not compiled with these changes, and nothing was run on Windows or Windows PowerShell 5.1.
+- Windows CI (Windows Server 2025, Windows PowerShell 5.1): the solution, WPF app included, builds with 0 warnings and 0 errors; 315 tests pass, 5 skipped (they stand in for Windows programs).
+- **Not done:** the app has not been run or tried out on Windows 10 or 11.
 
 ### Interface
 
