@@ -34,6 +34,7 @@ public partial class MainWindow : Window
     private readonly ActionExecutor _executor;
     private readonly AppSettings _settings;
     private readonly bool _isAdministrator;
+    private readonly bool _isOtherAccount;
 
     private readonly List<Button> _actionButtons = new();
     private readonly List<RadioButton> _navButtons = new();
@@ -48,6 +49,7 @@ public partial class MainWindow : Window
         WindowStyling.FitToWorkArea(this);
 
         _isAdministrator = _elevation.IsAdministrator();
+        _isOtherAccount = SignedInUser.IsOtherAccount(_isAdministrator);
         _settings = _settingsStore.Load();
         _log.Enabled = _settings.LoggingEnabled;
         _executor = new ActionExecutor(new ProcessCommandRunner(), _log, new DialogConfirmationPrompt(this),
@@ -63,7 +65,7 @@ public partial class MainWindow : Window
         typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 
     /// <summary>What the safety checks need to know about this session. Read fresh so Settings changes apply at once.</summary>
-    private SessionState Session => new(_isAdministrator, _settings.ReadOnlyMode);
+    private SessionState Session => new(_isAdministrator, _settings.ReadOnlyMode, _isOtherAccount);
 
     /// <summary>Refreshes the header badges and buttons that depend on read-only mode and elevation.</summary>
     private void ApplySessionState()
@@ -156,6 +158,8 @@ public partial class MainWindow : Window
         StatusText.Text = _settings.ReadOnlyMode
             ? "Ready. Read-only mode is on."
             : "Ready. Actions that change your PC always ask first.";
+        if (_isOtherAccount)
+            StatusText.Text = "Running as a different account from the signed-in user: per-user changes are off, and previews show this account's folders.";
     }
 
     private UIElement BuildDashboard()
@@ -539,7 +543,7 @@ public partial class MainWindow : Window
         ExecutionOutcome.Completed => "SystemFillColorSuccessBrush",
         ExecutionOutcome.Declined => "MutedBrush",
         ExecutionOutcome.CompletedWithWarnings or ExecutionOutcome.BlockedReadOnlyMode or
-            ExecutionOutcome.BlockedNeedsAdministrator or ExecutionOutcome.TimedOut or
+            ExecutionOutcome.BlockedNeedsAdministrator or ExecutionOutcome.BlockedOtherAccount or ExecutionOutcome.TimedOut or
             ExecutionOutcome.Cancelled => "SystemFillColorCautionBrush",
         _ => "SystemFillColorCriticalBrush"
     };
@@ -552,6 +556,7 @@ public partial class MainWindow : Window
         ExecutionOutcome.Declined => "Cancelled, nothing was changed",
         ExecutionOutcome.BlockedReadOnlyMode => "Blocked by read-only mode",
         ExecutionOutcome.BlockedNeedsAdministrator => "Needs administrator rights",
+        ExecutionOutcome.BlockedOtherAccount => "Blocked: running as a different account",
         ExecutionOutcome.TimedOut => "Stopped: time limit reached",
         ExecutionOutcome.Cancelled => "Stopped by you",
         _ => "Could not be started"

@@ -64,7 +64,7 @@ public static class GamingActions
             "and stutter for a while. Files in use are skipped, so close games and launchers first. Deleted files do not go to the Recycle Bin. The folders themselves, " +
             "game files, saves and graphics settings are not touched.",
             CommandSpec.PowerShell(ShaderClearScript()),
-            requiresAdmin: false);
+            requiresAdmin: false) with { ActsOnUserProfile = true };
     }
 
     private static ActionDefinition Check(string title, string description, string script, TimeSpan? timeout = null) =>
@@ -511,8 +511,14 @@ public static class GamingActions
             foreach ($relative in $folders) {
                 $full = [System.IO.Path]::GetFullPath((Join-Path $local $relative.Replace('\', [string]$sep)))
                 $item = Get-Item -LiteralPath $full -Force -ErrorAction SilentlyContinue
+                # A link anywhere between the local data folder and the cache (for example NVIDIA itself) counts.
                 $isLink = $false
-                if ($item -and ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) { $isLink = $true }
+                $walk = $local
+                foreach ($part in $relative.Split('\')) {
+                    $walk = Join-Path $walk $part
+                    $step = Get-Item -LiteralPath $walk -Force -ErrorAction SilentlyContinue
+                    if ($step -and ($step.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) { $isLink = $true }
+                }
                 [pscustomobject]@{
                     Name = $relative
                     Path = $full

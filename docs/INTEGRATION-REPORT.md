@@ -152,3 +152,36 @@ Open risks:
 3. On a test PC or VM: change and restore DNS, stop/start a harmless service, toggle a startup entry, run each cleanup,
    cancel an SFC run, run a Defender quick scan.
 4. Publish self-contained on Windows (command in `README.md`) and start it on a PC without .NET.
+
+## Part 3: 1.3.1 hardening
+
+Parts 1 and 2 describe 1.3.0. Status of the open risks listed in Part 2:
+
+| Part 2 risk | 1.3.1 |
+|---|---|
+| 1. `winget` started by name | Fixed: full path from the Microsoft App Installer package |
+| 2. Other administrator account acts on the wrong profile | Per-user changes are blocked |
+| 3. `wuauserv` can be disabled | Fixed |
+| 4. Unsigned EXE | Unchanged |
+
+The full list of changes is in `CHANGELOG.md`.
+
+| Check (Linux, .NET 8, PowerShell 7.4.6) | Result |
+|---|---|
+| `dotnet test tests/E4GO.Core.Tests -c Release` | 320: 317 pass, 0 fail, 3 skipped (need Windows) |
+| WPF project build | Not run: the NuGet packages could not be downloaded. Syntax check only |
+| Anything on Windows 10 or 11 | Not run |
+
+Test on real Windows before releasing:
+
+1. Build the solution and run the tests.
+2. Run the two winget checks, update one app, export and import, both normally and elevated.
+3. As a standard user, restart as administrator with a second account: per-user cleanups must be blocked.
+4. Restart as administrator with your own account: the same cleanups must run. A normal start must not show the "different account" message
+   (check a Microsoft or work account too).
+5. Run the checks that use Windows modules (adapters, Defender, installed apps) in Windows PowerShell 5.1.
+6. Try to disable Windows Update in the service panel (must be refused), then run the Windows Update reset.
+7. Set DNS back to automatic on an adapter with custom IPv6 DNS and see whether the IPv6 servers survive.
+
+Other remaining risks: a folder swapped for a link between the check and the delete is not covered, and
+`winget.exe` is accepted by its package identity, not by checking its signature.

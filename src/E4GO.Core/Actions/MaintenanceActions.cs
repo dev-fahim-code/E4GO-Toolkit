@@ -39,9 +39,9 @@ internal static class MaintenanceActions
 
                 if (!summary.FolderFound) context.Say("There is no thumbnail cache on this account, so there is nothing to clean.");
                 else Report(context, title, summary);
-                return 0;
+                return summary.Refused is null ? 0 : 1;
             }, context.CancellationToken),
-            requiresAdmin: false);
+            requiresAdmin: false) with { ActsOnUserProfile = true };
     }
 
     private static ActionDefinition BrowserCleanup(MaintenanceEnvironment environment, Browser browser)
@@ -80,9 +80,9 @@ internal static class MaintenanceActions
                 foreach (CleanTarget target in targets)
                     total = total.Add(FolderCleaner.Delete(target, DateTime.UtcNow, context.CancellationToken));
                 Report(context, title, total);
-                return 0;
+                return total.Refused is null ? 0 : 1;
             }, context.CancellationToken),
-            requiresAdmin: false);
+            requiresAdmin: false) with { ActsOnUserProfile = true };
     }
 
     private static ActionDefinition BrowserPreview(MaintenanceEnvironment environment) =>
@@ -109,6 +109,7 @@ internal static class MaintenanceActions
                         ? " (running: close it before clearing)"
                         : string.Empty;
                     context.Say($"{BrowserCaches.DisplayName(browser)}: {Megabytes(total.Bytes)} in {Files(total.Files)}{running}");
+                    if (total.Refused is not null) context.Say($"  A folder was not counted or cleaned because {total.Refused}.", isError: true);
                 }
 
                 context.Say("Nothing was deleted.");
@@ -141,7 +142,7 @@ internal static class MaintenanceActions
                 }
                 """),
             requiresAdmin: false,
-            destructive: true);
+            destructive: true) with { ActsOnUserProfile = true };
 
     // The Shell lists the bin across all drives (folder 10). Created through COM activation because the read-only
     // check must not contain cmdlets that create or change things.
@@ -167,6 +168,7 @@ internal static class MaintenanceActions
     {
         string line = $"{Files(summary.Files)} deleted, {Megabytes(summary.Bytes)} freed.";
         context.Say(line + (summary.Skipped > 0 ? $" {summary.Skipped} skipped because they are in use or protected." : string.Empty));
+        if (summary.Refused is not null) context.Say($"A folder was left alone because {summary.Refused}.", isError: true);
         // Counts only: file names can reveal what someone browsed or opened.
         context.Log.Write($"Cleanup: {title}: {Files(summary.Files)} deleted, {Megabytes(summary.Bytes)}, {summary.Skipped} skipped");
     }

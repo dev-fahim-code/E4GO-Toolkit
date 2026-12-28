@@ -17,6 +17,12 @@ public sealed record ActionDefinition
     /// <summary>True when the command fails or is unsafe to try without administrator rights.</summary>
     public bool RequiresAdmin { get; init; }
 
+    /// <summary>
+    /// True when it changes the current account's own files or settings (AppData, Temp, Recycle Bin, HKCU). Such an action
+    /// is blocked when the app runs as a different account from the one signed in to Windows.
+    /// </summary>
+    public bool ActsOnUserProfile { get; init; }
+
     /// <summary>Plain-language "what will happen", shown before the user confirms. Required for anything that changes the PC.</summary>
     public string? Impact { get; init; }
 

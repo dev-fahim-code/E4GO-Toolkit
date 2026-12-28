@@ -1,6 +1,27 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 — not yet released
+
+### Security and safety
+- winget is started by its full path, taken from Microsoft's registered App Installer package. PATH is no longer searched. An elevated run uses only the copy under `Program Files\WindowsApps`.
+- When E4GO runs under a different account than the signed-in user (UAC answered with another administrator's password), per-user changes are blocked: temp, thumbnail, browser, shader cache and Recycle Bin cleanup, current-user startup entries and clean uninstall.
+- Thumbnail and browser cache cleanup refuses a folder that really leads (links included) to a drive root, the whole profile, Windows, Program Files, ProgramData or another user's profile. Shader cache cleanup checks every folder level for links. Elevated temp cleanup refuses a linked Temp folder.
+- Windows Update, key networking, Store, installer, licensing, Credential Manager and shadow copy services can no longer be set to Disabled. They can still be started, stopped and set to Manual. Software Protection and System Guard are now fully protected.
+- Windows PowerShell loads modules only from Windows' own folder.
+- The saved Wi-Fi profile list starts `netsh.exe` by its System32 path.
+
+### Fixed
+- Temp cleanup could delete the libraries that running single-file apps, E4GO included, unpack into `%TEMP%\.net`.
+- The Windows Update reset did not restart services that depended on the ones it stopped.
+- A `null` entry in `dns-backups.json` crashed the app.
+- Clean uninstall refuses a relative data folder path.
+- `dotnet test` reported success without running any test. It now builds and runs them.
+
+### Verification
+- Linux, .NET 8, PowerShell 7.4.6: 320 tests, 317 pass, 3 skipped (need a real Windows PC).
+- **Not done:** the WPF project was not compiled with these changes, and nothing was run on Windows or Windows PowerShell 5.1.
+
+### Interface
 
 - **UI redesign with WPF UI 4.3.0** (app project only; `E4GO.Core` is unchanged). Fluent controls in the E4GO colours, sidebar icons with Settings pinned at the bottom, a reorganised dashboard, grouped action rows and themed message boxes.
 - Fixed: the two status-bar texts ran together; a page opened scrolled to the previous page's position; page titles showed twice; answering "stop and close" just after the action had finished could close the window after a later action.

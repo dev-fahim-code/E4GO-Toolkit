@@ -95,6 +95,18 @@ public partial class MainWindow
             return;
         }
 
+        if (_isOtherAccount)
+        {
+            AppDialog.Show(
+                this,
+                "E4GO Toolkit is running as a different account from the one signed in to Windows, so this would remove that account's data. " +
+                "Start E4GO normally and uninstall from there.",
+                "Clean uninstall",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
         // Offer the backup first. Cancelling the save dialog stops the uninstall: the user asked for a backup.
         if (CleanUninstall.DataFiles(AppPaths.DataDirectory).Count > 0)
         {

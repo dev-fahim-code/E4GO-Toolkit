@@ -28,7 +28,7 @@
 - [x] Streaming process runner with Cancel, optional time limit and System32 pinning
 - [x] Restart as administrator
 - [x] Action log and Action History page, Settings page
-- [x] Core logic covered by automated tests (300: 297 pass, 3 need Windows)
+- [x] Core logic covered by automated tests (320: 317 pass, 3 need Windows)
 - [x] Windows `dotnet build` and manual click-through of the WPF layer (reported working)
 
 ## Phase 3 — Guided maintenance

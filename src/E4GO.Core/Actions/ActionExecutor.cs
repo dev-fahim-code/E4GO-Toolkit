@@ -22,7 +22,7 @@ public interface IConfirmationPrompt
 public enum ExecutionOutcome
 {
     Completed, CompletedWithWarnings, Failed, Declined,
-    BlockedReadOnlyMode, BlockedNeedsAdministrator, TimedOut, Cancelled, FailedToStart
+    BlockedReadOnlyMode, BlockedNeedsAdministrator, TimedOut, Cancelled, FailedToStart, BlockedOtherAccount
 }
 
 public sealed record ExecutionResult(ExecutionOutcome Outcome, int? ExitCode, string Message, TimeSpan Duration);
@@ -94,6 +94,11 @@ public sealed class ActionExecutor
                 _log.Write($"Blocked (needs administrator): {action.Title}");
                 return Finish(output, clock, ExecutionOutcome.BlockedNeedsAdministrator, null, isError: false,
                     "Blocked: this action needs administrator rights. Use \"Restart as administrator\" and try again.");
+            case GateVerdict.BlockedOtherAccount:
+                _log.Write($"Blocked (different account): {action.Title}");
+                return Finish(output, clock, ExecutionOutcome.BlockedOtherAccount, null, isError: false,
+                    "Blocked: E4GO is running as a different account from the one signed in to Windows, so this would change that other account's files. " +
+                    "Close E4GO, start it normally (without \"Restart as administrator\") and run this again.");
         }
 
         if (action.Confirmation != ConfirmationMode.None)

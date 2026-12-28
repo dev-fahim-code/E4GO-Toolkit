@@ -118,7 +118,7 @@ public static class StartupActions
             "Switches one startup entry on or off.",
             impact,
             CommandSpec.PowerShell(BuildScript(entry, enable)),
-            requiresAdmin: entry.NeedsAdministrator));
+            requiresAdmin: entry.NeedsAdministrator) with { ActsOnUserProfile = entry.Scope == StartupScope.User });
     }
 
     private static string? ValidateName(StartupEntry entry)

@@ -43,6 +43,7 @@ public sealed class DnsBackupStore
             var backups = new List<DnsBackup>();
             foreach (EntryDto entry in file?.Entries ?? new List<EntryDto>())
             {
+                if (entry is null) continue; // a hand-edited "null" must not crash the app
                 string? guid = NetworkAdapterInfo.NormalizeGuid(entry.AdapterGuid);
                 if (guid is null || entry.CreatedUtc == default) continue;
 

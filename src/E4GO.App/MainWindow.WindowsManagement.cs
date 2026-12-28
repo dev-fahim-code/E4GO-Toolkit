@@ -117,7 +117,7 @@ public partial class MainWindow
 
         return PanelCard(
             "Windows services",
-            "Start, stop, restart or change the startup type of one service. Core Windows and security services are marked PROTECTED and can only be started. " +
+            "Start, stop, restart or change the startup type of one service. Core Windows and security services are marked PROTECTED and can only be started. Windows Update and a few others cannot be disabled. " +
             "Stopping a service never forces other services that depend on it, and every change needs administrator rights and your confirmation.",
             PanelRow(
                 PanelButton("Load services", () => LoadAsync(keepOutput: false), ControlAppearance.Primary),
@@ -180,7 +180,7 @@ public partial class MainWindow
             string message = found.Status switch
             {
                 WingetListStatus.WingetMissing =>
-                    "winget is not installed on this PC, or it is not on the PATH. Install \"App Installer\" from the Microsoft Store to use app updates.",
+                    "winget is not available for this account. Install or repair \"App Installer\" from the Microsoft Store to use app updates.",
                 WingetListStatus.NoTable =>
                     "No updates were found. winget said: " + string.Join(" ", lines
                         .Where(l => l.Trim().Length > 2 && !l.StartsWith("[OK]", StringComparison.Ordinal) && !l.StartsWith("[WARNING]", StringComparison.Ordinal))

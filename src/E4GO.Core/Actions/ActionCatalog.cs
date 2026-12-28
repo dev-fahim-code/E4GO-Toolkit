@@ -1,4 +1,5 @@
 using E4GO.Core.Maintenance;
+using E4GO.Core.WindowsManagement;
 
 namespace E4GO.Core.Actions;
 
@@ -175,7 +176,7 @@ public static class ActionCatalog
             "Permanently deletes files in your temp folder that have not been modified for at least 2 days. Newer files, files in use and folders that are links are left alone. Deleted files do not go to the Recycle Bin.",
             CommandSpec.PowerShell(DeleteOldFilesScript("Join-Path $env:LOCALAPPDATA 'Temp'")),
             requiresAdmin: false,
-            destructive: true);
+            destructive: true) with { ActsOnUserProfile = true };
 
         yield return ActionDefinition.Change(
             "Cleanup & Optimization", "Delete old files from the Windows temp folder",
@@ -200,7 +201,8 @@ public static class ActionCatalog
         function Get-OldFiles([string]$dir) {
             foreach ($item in Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue) {
                 if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
-                if ($item.PSIsContainer) { Get-OldFiles $item.FullName }
+                # .net is where running single-file apps (E4GO included) keep the libraries they unpacked.
+                if ($item.PSIsContainer) { if ($item.Name -ne '.net') { Get-OldFiles $item.FullName } }
                 elseif ($item.LastWriteTime -lt $cutoff) { $item }
             }
         }
@@ -212,6 +214,13 @@ public static class ActionCatalog
         try { $root = [IO.Path]::GetFullPath(({{rootExpression}})) } catch { $root = '' }
         if (-not $root -or (Split-Path -Leaf $root) -ne 'Temp' -or -not (Test-Path -LiteralPath $root -PathType Container)) {
             'The temp folder could not be located, so nothing was deleted.'
+            exit 1
+        }
+        # With admin rights, a Temp folder swapped for a link could point the delete anywhere on the PC.
+        $elevated = $false
+        try { $elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) } catch { }
+        if ($elevated -and ((Get-Item -LiteralPath $root -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            'The temp folder is a link, so it is not cleaned with administrator rights. Nothing was deleted. Run this without "Restart as administrator".'
             exit 1
         }
         "Cleaning $root (files not modified since $($cutoff.ToString('yyyy-MM-dd HH:mm')))"
@@ -250,6 +259,9 @@ public static class ActionCatalog
         $names = 'wuauserv', 'bits', 'cryptsvc', 'msiserver'
         # Only services that are running now are stopped, and only those are started again afterwards.
         $running = @(Get-Service -Name $names -ErrorAction SilentlyContinue | Where-Object Status -eq 'Running' | ForEach-Object Name)
+        # Stop-Service -Force also stops whatever depends on these, so those are noted and started again too.
+        $dependents = @(foreach ($n in $running) { @((Get-Service -Name $n -ErrorAction SilentlyContinue).DependentServices) | Where-Object Status -eq 'Running' | ForEach-Object Name })
+        $dependents = @($dependents | Where-Object { $running -notcontains $_ } | Select-Object -Unique)
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
         $failed = $false
         $renamed = 0
@@ -280,6 +292,10 @@ public static class ActionCatalog
             foreach ($name in $running) {
                 try { Start-Service -Name $name -ErrorAction Stop; "Started $name." }
                 catch { $failed = $true; "Could not start $name again: " + $_.Exception.Message }
+            }
+            foreach ($name in $dependents) {
+                try { Start-Service -Name $name -ErrorAction Stop; "Started $name." }
+                catch { "$name did not start again. Windows starts it when it is needed, or after a restart." }
             }
         }
         if ($failed) { exit 1 }
@@ -328,12 +344,12 @@ public static class ActionCatalog
                         Select-Object -First 60 DeviceName, DriverVersion, DriverDate, Manufacturer |
                         Format-Table -Wrap -AutoSize
                     """),
-                new("Installed applications", "Uses winget list when winget is available; does not install or update anything.", """
-                    if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
+                new("Installed applications", "Uses winget list when winget is available; does not install or update anything.", WingetUpdates.ResolveScript + "\n" + """
+                    if ($wingetPath) {
                         # Same flag as the update check: the app closes stdin, so winget's first-use terms prompt can never be answered.
                         winget list --accept-source-agreements
                     } else {
-                        'winget is not installed or is not available in PATH.'
+                        'winget is not installed or is not available for this account.'
                         Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue |
                             Where-Object DisplayName |
                             Select-Object DisplayName, DisplayVersion, Publisher |
@@ -361,7 +377,8 @@ public static class ActionCatalog
                         Format-Table -AutoSize
                     """),
                 new("Saved Wi-Fi profile names", "Lists saved Wi-Fi profile names only. It does not reveal stored passwords.", """
-                    netsh.exe wlan show profiles
+                    # Full path: a bare name inside a script would be looked up on PATH.
+                    & (Join-Path $env:SystemRoot 'System32\netsh.exe') wlan show profiles
                     """),
                 new("Connectivity check", "Sends four ICMP echo requests to Cloudflare DNS. Firewalls may block ping.", """
                     # Windows PowerShell 5.1 turns every failed ping into a hidden error and returns no object, so a blocked
@@ -530,11 +547,11 @@ public static class ActionCatalog
                     $rows | Format-Table -AutoSize
                     'A restart is pending when any line says True.'
                     """),
-                new("Available app updates (winget)", "Lists apps that have a newer version available through winget. Nothing is installed or updated.", """
-                    if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
+                new("Available app updates (winget)", "Lists apps that have a newer version available through winget. Nothing is installed or updated.", WingetUpdates.ResolveScript + "\n" + """
+                    if ($wingetPath) {
                         winget upgrade --accept-source-agreements
                     } else {
-                        'winget is not installed or is not available in PATH.'
+                        'winget is not installed or is not available for this account.'
                     }
                     """, WingetCheckTimeout),
             ],
