@@ -12,6 +12,8 @@
     <RootNamespace>E4GO</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\e4go.ico</ApplicationIcon>
+    <!-- Lets GitHub's Linux dependency job restore this Windows project -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WPF-UI" Version="4.3.0" />
