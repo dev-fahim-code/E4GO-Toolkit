@@ -13,7 +13,7 @@
 
 <p align="center">
   <img alt="Targets Windows 10 and 11" src="https://img.shields.io/badge/target-Windows%2010%20%7C%2011-0D7377">
-  <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10.0-512BD4">
   <img alt="WPF" src="https://img.shields.io/badge/UI-WPF%20%2B%20WPF%20UI-323232">
   <img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-0D7377">
   <img alt="Pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
@@ -87,6 +87,7 @@ Windows repair, cleanup and diagnostic tools are spread across terminals, contro
 ## System requirements
 
 - Windows 10 or Windows 11, 64-bit. These are the target systems; **neither has been validated yet**. The build and tests run in CI on Windows Server.
+- Microsoft's [supported list for .NET 10](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md) covers Windows 11, but only some Enterprise and IoT editions of Windows 10, not Home or Pro.
 - No .NET installation for the published `E4GO.exe`: it is self-contained.
 - winget (Microsoft App Installer) for the app update features.
 - Administrator rights only for the actions that need them.
@@ -143,7 +144,7 @@ Found a vulnerability? Report it privately as described in [SECURITY.md](SECURIT
 ### Requirements
 
 - Windows 10 or Windows 11
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), or Visual Studio 2022 with the **.NET desktop development** workload
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), or Visual Studio 2026 with the **.NET desktop development** workload
 - Internet access for the first restore ([WPF UI](https://github.com/lepoco/wpfui) 4.3.0 from nuget.org)
 
 ### Run from source
@@ -162,7 +163,7 @@ dotnet publish .\src\E4GO.App\E4GO.App.csproj `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-Output: `src\E4GO.App\bin\Release\net8.0-windows\win-x64\publish\E4GO.exe`
+Output: `src\E4GO.App\bin\Release\net10.0-windows\win-x64\publish\E4GO.exe`
 
 For Windows on ARM, `-r win-arm64` should work but has not been tried.
 
@@ -217,7 +218,6 @@ Actions are defined in `src/E4GO.Core/Actions`, separately from the interface, s
 - If you elevate with a different administrator account, per-user changes are blocked, previews show that account's folders, and its settings (including read-only mode) apply. winget updates and imports are not blocked and run under that account.
 - Not yet checked on Windows: whether switching DNS back to automatic also resets the adapter's IPv6 DNS servers.
 - The batch toolkit in `tools/` is older and lacks the app's protections. It shares `settings.ini` and the log but **does not enforce read-only mode**, and its saved Favorites run as commands with whatever rights it has.
-- `E4GO.exe` bundles the .NET 8 runtime, which [stopped receiving security fixes on November 10, 2026](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/). The move to .NET 10 has not been made.
 - The EXE is unsigned.
 - Cleanup link checks narrow, but cannot remove, the chance that another program on the PC swaps a folder at the exact moment of deletion.
 - Programs running under your account can write to the folder E4GO unpacks its libraries into. Do not use **Restart as admin** on a PC you suspect is infected.

@@ -20,12 +20,15 @@
 - Clean uninstall refuses a relative data folder path.
 - `dotnet test` reported success without running any test. It now builds and runs them.
 
+### Platform
+- Moved from .NET 8, which stopped receiving security fixes on November 10, 2026, to .NET 10.
+
 ### Repository
 - Added the MIT license, third-party notices, security policy, contributing guide, issue and pull request templates and a release checklist. Updated the README and `.gitignore`.
 - CI checks a release tag against the app version, also audits indirect packages, and attaches a SHA-256 checksum and the license files to releases.
 
 ### Verification
-- Linux, .NET 8, PowerShell 7.4.6: 323 tests, 320 pass, 3 skipped (need a real Windows PC).
+- Linux, .NET 10, PowerShell 7.4.6: 323 tests, 320 pass, 3 skipped (need a real Windows PC).
 - Windows CI (Windows Server 2025, Windows PowerShell 5.1): the solution, WPF app included, builds with 0 warnings and 0 errors; 317 tests pass, 6 skipped (5 stand in for Windows programs, 1 needs a run without administrator rights).
 - **Not done:** the app has not been run or tried out on Windows 10 or 11.
 
