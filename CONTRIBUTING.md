@@ -8,7 +8,7 @@ remove user names, computer names and IP addresses from pasted output. Security 
 
 ## Development setup
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - Windows to build and run the app. The `E4GO.Core` library and its tests also run on Linux.
 - PowerShell: Windows PowerShell 5.1 on Windows, `pwsh` elsewhere. Without it, script tests are skipped.
 
