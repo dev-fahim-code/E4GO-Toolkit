@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Security problem? Do not post it here. Follow SECURITY.md instead. Remove user names, computer names and IP
+        addresses from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: E4GO version
+      description: Shown at the bottom of the sidebar.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      placeholder: Windows 11 23H2, build 22631
+    validations:
+      required: true
+  - type: dropdown
+    id: rights
+    attributes:
+      label: How was E4GO running?
+      options:
+        - Standard user
+        - Restarted as administrator (same account)
+        - Restarted as administrator (different account)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the ... page\n2. Click ..."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or log lines
+      description: From the result box, or %APPDATA%\E4GO\glowup.log.
+      render: text

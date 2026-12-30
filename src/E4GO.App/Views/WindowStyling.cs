@@ -14,7 +14,9 @@ internal static class WindowStyling
     private const int DarkModeAttribute = 20;
     private const int DarkModeAttributeOld = 19;
 
+    // System32 only: a portable EXE often sits in Downloads, where a look-alike DLL could have been planted.
     [DllImport("dwmapi.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
     /// <summary>

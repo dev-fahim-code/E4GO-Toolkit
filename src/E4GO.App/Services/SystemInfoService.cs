@@ -14,6 +14,7 @@ public sealed record SystemSummary(
 public sealed class SystemInfoService
 {
     [DllImport("kernel32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetPhysicallyInstalledSystemMemory(out long totalMemoryInKilobytes);
 

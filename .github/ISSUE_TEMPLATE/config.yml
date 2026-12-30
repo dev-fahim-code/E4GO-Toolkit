@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/dev-fahim-code/E4GO-Toolkit/security/advisories/new
+    about: Private report. Please do not open a public issue for security problems.

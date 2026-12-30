@@ -1,5 +1,9 @@
 # Implementation plan
 
+> Historical planning notes. Some ticked items were later removed (the Power actions and the Action History page), and
+> a ticked item was not necessarily tested on Windows. For the current state see the [README](../README.md) and
+> [changelog](../CHANGELOG.md).
+
 ## Phase 1 — Foundation (complete)
 - [x] .NET 8 WPF solution
 - [x] Requested theme and resizable native window

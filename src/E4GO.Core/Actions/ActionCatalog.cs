@@ -223,9 +223,20 @@ public static class ActionCatalog
             'The temp folder is a link, so it is not cleaned with administrator rights. Nothing was deleted. Run this without "Restart as administrator".'
             exit 1
         }
+        # The file list can be old by the time a file's turn comes, and any user can create folders in Windows\Temp. So check
+        # again, right before each delete, that no folder between the file and $root has since become a link.
+        function Test-NoLinkAbove([IO.DirectoryInfo]$folder) {
+            while ($folder -and $folder.FullName.Length -gt $root.Length) {
+                $folder.Refresh()
+                if ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+                $folder = $folder.Parent
+            }
+            $true
+        }
         "Cleaning $root (files not modified since $($cutoff.ToString('yyyy-MM-dd HH:mm')))"
         $removed = 0; $skipped = 0; $bytes = [int64]0
         foreach ($file in @(Get-OldFiles $root)) {
+            if (-not (Test-NoLinkAbove $file.Directory)) { $skipped++; continue }
             try {
                 $size = $file.Length
                 Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop

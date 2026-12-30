@@ -1,0 +1,53 @@
+# Throwaway: answers two questions on real Windows. Delete this branch afterwards.
+name: Windows probe
+on:
+  push:
+    branches: [probe/windows-checks]
+permissions:
+  contents: read
+
+jobs:
+  app-start:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: dotnet-10
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: >-
+          dotnet publish src/E4GO.App/E4GO.App.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+      - name: Start the published app
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+          $start = Get-Date
+          $p = Start-Process 'src/E4GO.App/bin/Release/net10.0-windows/win-x64/publish/E4GO.exe' -PassThru
+          Start-Sleep -Seconds 30
+          $p.Refresh()
+          "::notice title=app::running=$(-not $p.HasExited) responding=$($p.Responding) window='$($p.MainWindowTitle)'"
+          if (-not $p.HasExited -and $p.MainWindowHandle -ne 0) {
+              $window = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+              $all = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+              $names = @($all | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique -First 80) -join ' | '
+              "::notice title=app-text::$($names -replace '[\r\n]+', ' ')"
+          }
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("$env:RUNNER_TEMP\screen.png")
+          $events = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error'; StartTime = $start } -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'E4GO' })
+          "::notice title=app-crash-events::$($events.Count)"
+          $log = Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA -Recurse -Filter glowup.log -ErrorAction SilentlyContinue | Select-Object -First 1
+          "::notice title=app-log::$(if ($log) { (Get-Content $log.FullName | Select-Object -Last 8) -join ' ; ' } else { 'no log file' })"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id }
+          exit 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: probe-screen
+          path: ${{ runner.temp }}/screen.png
+          retention-days: 1
