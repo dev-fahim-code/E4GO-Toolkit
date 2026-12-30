@@ -126,7 +126,23 @@ public sealed class TempDir : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(Path, recursive: true); } catch (IOException) { }
+        try
+        {
+            RemoveLinks(new DirectoryInfo(Path));
+            Directory.Delete(Path, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    // On Windows a recursive delete needs administrator rights to get past a junction, so unlink those first.
+    // Deleting a link without "recursive" removes only the link, never what it points at.
+    private static void RemoveLinks(DirectoryInfo folder)
+    {
+        foreach (DirectoryInfo child in folder.GetDirectories())
+        {
+            if ((child.Attributes & FileAttributes.ReparsePoint) != 0) child.Delete();
+            else RemoveLinks(child);
+        }
     }
 }
 
