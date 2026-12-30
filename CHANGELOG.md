@@ -26,7 +26,7 @@
 
 ### Verification
 - Linux, .NET 8, PowerShell 7.4.6: 323 tests, 320 pass, 3 skipped (need a real Windows PC).
-- Windows CI (Windows Server 2025, Windows PowerShell 5.1), run before the last three security changes above: the solution, WPF app included, builds with 0 warnings and 0 errors; 315 tests pass, 5 skipped (they stand in for Windows programs).
+- Windows CI (Windows Server 2025, Windows PowerShell 5.1): the solution, WPF app included, builds with 0 warnings and 0 errors; 317 tests pass, 6 skipped (5 stand in for Windows programs, 1 needs a run without administrator rights).
 - **Not done:** the app has not been run or tried out on Windows 10 or 11.
 
 ### Interface
