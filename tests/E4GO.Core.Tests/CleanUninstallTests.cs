@@ -154,6 +154,16 @@ public sealed class CleanUninstallTests
     }
 
     [Test]
+    public void Cleanup_script_loads_modules_only_from_the_Windows_folder()
+    {
+        string script = CleanUninstall.BuildCleanupScript(1, new[] { @"C:\Apps\E4GO.exe" });
+
+        // It may run elevated, so a module planted in the user's Documents must not be able to replace Remove-Item.
+        int pinned = script.IndexOf("$env:PSModulePath = $PSHOME", StringComparison.Ordinal);
+        Assert.True(pinned >= 0 && pinned < script.IndexOf("Wait-Process", StringComparison.Ordinal), script);
+    }
+
+    [Test]
     public void Cleanup_script_doubles_straight_and_curly_apostrophes_so_a_name_cannot_end_the_string()
     {
         string script = CleanUninstall.BuildCleanupScript(1, new[] { @"C:\Users\O'Brien\x", "C:\\Users\\O\u2019Neil\\x" });

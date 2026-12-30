@@ -9,6 +9,9 @@
 - Windows Update, key networking, Store, installer, licensing, Credential Manager and shadow copy services can no longer be set to Disabled. They can still be started, stopped and set to Manual. Software Protection and System Guard are now fully protected.
 - Windows PowerShell loads modules only from Windows' own folder.
 - The saved Wi-Fi profile list starts `netsh.exe` by its System32 path.
+- Temp cleanup checks for links again right before each delete, so a folder swapped for a link after the files were listed is skipped.
+- The Clean uninstall script loads PowerShell modules only from Windows' own folder, like the other scripts.
+- The app's `dwmapi.dll` and `kernel32.dll` calls load those libraries from System32 only.
 
 ### Fixed
 - Temp cleanup could delete the libraries that running single-file apps, E4GO included, unpack into `%TEMP%\.net`.
@@ -17,9 +20,13 @@
 - Clean uninstall refuses a relative data folder path.
 - `dotnet test` reported success without running any test. It now builds and runs them.
 
+### Repository
+- Added the MIT license, third-party notices, security policy, contributing guide, issue and pull request templates and a release checklist. Updated the README and `.gitignore`.
+- CI checks a release tag against the app version, also audits indirect packages, and attaches a SHA-256 checksum and the license files to releases.
+
 ### Verification
-- Linux, .NET 8, PowerShell 7.4.6: 320 tests, 317 pass, 3 skipped (need a real Windows PC).
-- Windows CI (Windows Server 2025, Windows PowerShell 5.1): the solution, WPF app included, builds with 0 warnings and 0 errors; 315 tests pass, 5 skipped (they stand in for Windows programs).
+- Linux, .NET 8, PowerShell 7.4.6: 323 tests, 320 pass, 3 skipped (need a real Windows PC).
+- Windows CI (Windows Server 2025, Windows PowerShell 5.1), run before the last three security changes above: the solution, WPF app included, builds with 0 warnings and 0 errors; 315 tests pass, 5 skipped (they stand in for Windows programs).
 - **Not done:** the app has not been run or tried out on Windows 10 or 11.
 
 ### Interface

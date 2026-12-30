@@ -111,7 +111,8 @@ public static class CleanUninstall
         ArgumentNullException.ThrowIfNull(paths);
         string list = string.Join(",", paths.Select(Quote));
 
-        return "$ErrorActionPreference = 'SilentlyContinue'; " +
+        return Actions.CommandSpec.WindowsModulesOnly +
+               "$ErrorActionPreference = 'SilentlyContinue'; " +
                $"Wait-Process -Id {processId} -Timeout 30; " +
                $"foreach ($p in @({list})) {{ " +
                "for ($i = 0; $i -lt 20 -and (Test-Path -LiteralPath $p); $i++) { " +

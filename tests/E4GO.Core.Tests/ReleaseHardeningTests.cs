@@ -322,6 +322,68 @@ public sealed class ReleaseHardeningTests
     }
 
     [Test]
+    public void Temp_cleanup_does_not_delete_through_a_folder_swapped_for_a_link_after_listing()
+    {
+        using var disk = new TempDir();
+        string temp = Path.Combine(disk.Path, "Temp");
+        string outside = Path.Combine(disk.Path, "Outside");
+        foreach (string folder in new[] { Path.Combine(temp, "a"), Path.Combine(temp, "b"), outside })
+        {
+            Directory.CreateDirectory(folder);
+            string file = Path.Combine(folder, "data.bin");
+            File.WriteAllText(file, "x");
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-10));
+        }
+
+        // Plays the attacker: at the first delete, the folder still waiting its turn becomes a link leading elsewhere.
+        // A function takes precedence over the cmdlet of the same name.
+        const string swapBeforeSecondDelete = """
+            function Remove-Item {
+                [CmdletBinding()] param([string]$LiteralPath, [switch]$Force)
+                if (-not $script:swapped) {
+                    $script:swapped = $true
+                    $here = Split-Path -Parent $LiteralPath
+                    $next = if ((Split-Path -Leaf $here) -eq 'a') { 'b' } else { 'a' }
+                    $victim = Join-Path (Split-Path -Parent $here) $next
+                    [IO.Directory]::Delete($victim, $true)
+                    $kind = if ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows) { 'Junction' } else { 'SymbolicLink' }
+                    New-Item -ItemType $kind -Path $victim -Target $env:E4GO_OUTSIDE -ErrorAction Stop | Out-Null
+                }
+                Microsoft.PowerShell.Management\Remove-Item -LiteralPath $LiteralPath -Force:$Force
+            }
+
+            """;
+        ActionDefinition action = Catalog().Single(a => a.Title == "Delete old files from your temp folder");
+        var result = PowerShellHost.Run(
+            new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", swapBeforeSecondDelete + action.Command.Arguments[^1] },
+            Timeout, new Dictionary<string, string?> { ["LOCALAPPDATA"] = disk.Path, ["E4GO_OUTSIDE"] = outside });
+
+        Assert.True(File.Exists(Path.Combine(outside, "data.bin")), "A file outside the temp folder was deleted. " + result.All);
+        Assert.Contains("1 files deleted", result.All);
+        Assert.Contains("1 files were skipped", result.All);
+    }
+
+    [Test]
+    public void Temp_cleanup_still_works_when_the_temp_folder_itself_was_moved_with_a_link()
+    {
+        // With administrator rights a linked Temp folder is refused on purpose, and Windows test runners are elevated.
+        if (OperatingSystem.IsWindows()) throw new SkipException("an elevated run refuses a linked temp folder by design");
+
+        using var disk = new TempDir();
+        string real = Path.Combine(disk.Path, "moved");
+        string file = Path.Combine(real, "sub", "old.tmp");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, "x");
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-10));
+        Directory.CreateSymbolicLink(Path.Combine(disk.Path, "Temp"), real);
+
+        ActionDefinition action = Catalog().Single(a => a.Title == "Delete old files from your temp folder");
+        var result = PowerShellHost.RunAction(action, Timeout, new Dictionary<string, string?> { ["LOCALAPPDATA"] = disk.Path });
+
+        Assert.False(File.Exists(file), result.All);
+    }
+
+    [Test]
     public void Shader_cleanup_does_not_follow_a_linked_vendor_folder()
     {
         using var temp = new TempDir();

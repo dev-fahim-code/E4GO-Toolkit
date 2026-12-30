@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0D7377">
+  <img alt="Targets Windows 10 and 11" src="https://img.shields.io/badge/target-Windows%2010%20%7C%2011-0D7377">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4">
   <img alt="WPF" src="https://img.shields.io/badge/UI-WPF%20%2B%20WPF%20UI-323232">
   <img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-0D7377">
@@ -21,10 +21,12 @@
 
 <p align="center">
   <a href="#features">Features</a> ·
-  <a href="#safety-model">Safety model</a> ·
-  <a href="#build-and-run">Build and run</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#known-limitations">Known limitations</a>
+  <a href="#installation">Installation</a> ·
+  <a href="#how-to-use">How to use</a> ·
+  <a href="#safety-and-security">Safety and security</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="#known-limitations">Known limitations</a> ·
+  <a href="#faq">FAQ</a>
 </p>
 
 <p align="center">
@@ -80,9 +82,41 @@ Windows repair, cleanup and diagnostic tools are spread across terminals, contro
   </tr>
 </table>
 
-<sub>Screenshots are preview renders made under Wine on Linux. Fonts and window borders differ on Windows.</sub>
+<sub>Screenshots are preview renders of version 1.3.0, made under Wine on Linux. Fonts and window borders differ on Windows.</sub>
 
-## Safety model
+## System requirements
+
+- Windows 10 or Windows 11, 64-bit. These are the target systems; **neither has been validated yet**. The build and tests run in CI on Windows Server.
+- No .NET installation for the published `E4GO.exe`: it is self-contained.
+- winget (Microsoft App Installer) for the app update features.
+- Administrator rights only for the actions that need them.
+
+## Installation
+
+E4GO is portable. There is no installer.
+
+1. Download `E4GO.exe` from the [Releases page](https://github.com/dev-fahim-code/E4GO-Toolkit/releases). Use version 1.3.1 or later: v1.3.0 lacks the security fixes listed in the [changelog](CHANGELOG.md). If no such release is listed yet, [build from source](#build-from-source).
+2. Check the download against the `E4GO.exe.sha256` file published with the release. The two values must match (letter case does not matter):
+
+   ```powershell
+   (Get-FileHash .\E4GO.exe -Algorithm SHA256).Hash
+   Get-Content .\E4GO.exe.sha256
+   ```
+
+   A checksum shows the file arrived intact. It is not a signature.
+3. Put the EXE in a folder you control and run it. It is not code-signed, so SmartScreen is likely to warn.
+
+While it runs, E4GO keeps [its data](#data-and-privacy) in `%APPDATA%\E4GO` and unpacks native libraries into `%TEMP%\.net\E4GO`.
+
+## How to use
+
+1. Start E4GO. It runs as a standard user.
+2. To look around safely, turn on **Read-only mode** in Settings. Checks still run; changes are blocked.
+3. Pick a page in the sidebar and run a check. Output appears live and **Cancel** stops it. **Save result** writes it to a text file that includes your computer name, so review it before sharing.
+4. To change something, turn Read-only mode off, read the confirmation and accept it. Hard-to-undo actions need you to type `YES`.
+5. If an action needs administrator rights, use **Restart as admin**.
+
+## Safety and security
 
 Every action declares a risk level and runs through a single gate.
 
@@ -95,23 +129,22 @@ Every action declares a risk level and runs through a single gate.
 - **Read-only mode** is enforced in the core executor, not just hidden in the interface.
 - **A restore point is offered** before the Winsock reset, SFC, DISM restore, guided repair and Windows Update reset.
 - **DNS settings are backed up** per adapter before each change.
-- **Cleanups are conservative.** Temp cleanup only removes files unchanged for 2 days and does not follow folder links.
+- **Cleanups are conservative.** Temp cleanup only removes files unchanged for 2 days, skips folder links and checks for them again just before each delete.
 - **Windows system tools run from System32**, so a look-alike file beside the app is not picked up.
 - **The app never looks winget up on PATH.** It is started from Microsoft's App Installer package.
 - **Another administrator account cannot clean your files by mistake.** If you elevate with a different account, per-user changes are blocked.
 - **Browser and thumbnail cache cleanup checks where a folder really leads**, and refuses system folders and other users' profiles.
 - **Security checks never change security settings.** A Defender scan can still quarantine or remove what it detects.
 
-## Build and run
+Found a vulnerability? Report it privately as described in [SECURITY.md](SECURITY.md).
 
-Pre-release builds of `E4GO.exe` are on the [Releases page](https://github.com/dev-fahim-code/E4GO-Toolkit/releases). To build from source instead, follow the steps below.
+## Build from source
 
 ### Requirements
 
 - Windows 10 or Windows 11
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), or Visual Studio 2022 with the **.NET desktop development** workload
 - Internet access for the first restore ([WPF UI](https://github.com/lepoco/wpfui) 4.3.0 from nuget.org)
-- winget, for the app update features
 
 ### Run from source
 
@@ -131,7 +164,7 @@ dotnet publish .\src\E4GO.App\E4GO.App.csproj `
 
 Output: `src\E4GO.App\bin\Release\net8.0-windows\win-x64\publish\E4GO.exe`
 
-Use `-r win-arm64` for Windows on ARM. The EXE is not code-signed, so SmartScreen is likely to warn when you run a downloaded copy.
+For Windows on ARM, `-r win-arm64` should work but has not been tried.
 
 ### Run the tests
 
@@ -151,7 +184,7 @@ E4GO keeps its data in `%APPDATA%\E4GO`:
 | `glowup.log` | Which actions ran and how they ended, never their output. Can be turned off or cleared |
 | `dns-backups.json` | Previous DNS settings for each adapter |
 
-**Settings > Clean uninstall** can back up your settings and log, then remove the data folder and the program.
+**Settings > Clean uninstall** can back up your settings and log, then remove the data folder, the program and its unpacked libraries.
 
 ## Architecture
 
@@ -183,17 +216,31 @@ Actions are defined in `src/E4GO.Core/Actions`, separately from the interface, s
 - Driver download links are shown as text.
 - If you elevate with a different administrator account, per-user changes are blocked, previews show that account's folders, and its settings (including read-only mode) apply. winget updates and imports are not blocked and run under that account.
 - Not yet checked on Windows: whether switching DNS back to automatic also resets the adapter's IPv6 DNS servers.
-- The batch toolkit in `tools/` shares `settings.ini` and the log with the app, but **does not enforce read-only mode**.
+- The batch toolkit in `tools/` is older and lacks the app's protections. It shares `settings.ini` and the log but **does not enforce read-only mode**, and its saved Favorites run as commands with whatever rights it has.
+- `E4GO.exe` bundles the .NET 8 runtime, which [stopped receiving security fixes on November 10, 2026](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/). The move to .NET 10 has not been made.
+- The EXE is unsigned.
+- Cleanup link checks narrow, but cannot remove, the chance that another program on the PC swaps a folder at the exact moment of deletion.
+- Programs running under your account can write to the folder E4GO unpacks its libraries into. Do not use **Restart as admin** on a PC you suspect is infected.
+
+## FAQ
+
+**Does E4GO send any data?** It has no telemetry. The network is used by the tools you run, such as winget, ping, DNS tests, DISM and Defender.
+
+**Why does SmartScreen warn me?** The EXE is not code-signed.
+
+**Why do some actions need administrator rights?** Windows requires them. E4GO starts without them and asks only when you choose to restart as administrator.
+
+**How do I remove it?** Use **Settings > Clean uninstall**, or delete the EXE, `%APPDATA%\E4GO` and `%TEMP%\.net\E4GO`.
 
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
-- [Implementation plan](docs/IMPLEMENTATION-PLAN.md)
-- [Integration and testing report](docs/INTEGRATION-REPORT.md)
+- [Release checklist](docs/RELEASE-CHECKLIST.md)
+- [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md)
+- Historical development notes: [implementation plan](docs/IMPLEMENTATION-PLAN.md), [integration and testing report](docs/INTEGRATION-REPORT.md)
 
-## Credits and license
+## License and contributing
 
-- [WPF UI](https://github.com/lepoco/wpfui), MIT License, © Leszek Pomianowski and WPF UI Contributors
-- The batch toolkit incorporates BetterCMD (MIT License)
+E4GO Toolkit is released under the [MIT License](LICENSE). Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-No license has been chosen for this project yet.
+Third-party components ([WPF UI](https://github.com/lepoco/wpfui), the .NET runtime and, in the batch toolkit, BetterCMD) are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

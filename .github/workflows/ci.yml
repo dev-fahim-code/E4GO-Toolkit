@@ -14,15 +14,28 @@ permissions:
 jobs:
   build-test:
     runs-on: windows-latest
-    # Stops a hung test from using up the private repo's build minutes.
+    # A hung test must not run for hours.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/E4GO.App/E4GO.App.csproj)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "${tag%%-*}" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in E4GO.App.csproj"
+            exit 1
+          fi
       - name: Build
-        run: dotnet build E4GO.sln -c Release
+        # Also report known-vulnerable packages that are pulled in indirectly.
+        run: dotnet build E4GO.sln -c Release -p:NuGetAuditMode=all
       - name: Test
         run: dotnet run --project tests/E4GO.Core.Tests -c Release --no-build
       # Same command as the README, so the download matches a local publish.
@@ -31,6 +44,10 @@ jobs:
         run: >-
           dotnet publish src/E4GO.App/E4GO.App.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+      - name: Add the licence notices to the download
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: cp LICENSE THIRD-PARTY-NOTICES.md src/E4GO.App/bin/Release/net8.0-windows/win-x64/publish/
       - name: Upload E4GO.exe
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
@@ -40,13 +57,14 @@ jobs:
             src/E4GO.App/bin/Release/net8.0-windows/win-x64/publish/
             !**/*.pdb
           if-no-files-found: error
-          # Short retention keeps old builds from filling the private repo's storage quota.
+          # Test builds are short-lived; releases keep the lasting copy.
           retention-days: 7
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build-test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Only this job can write to the repo; build and test stay read-only.
     permissions:
       contents: write
@@ -56,15 +74,17 @@ jobs:
     steps:
       - name: Download the build
         run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name E4GO-win-x64 --dir out
-      # A release published on the website already exists by now, so only the EXE is added to it.
-      - name: Attach E4GO.exe to the release
+      # A release published on the website already exists by now, so only the files are added to it.
+      - name: Attach E4GO.exe and its checksum to the release
         run: |
-          exe="$(find out -name E4GO.exe)"
+          dir="$(dirname "$(find out -name E4GO.exe)")"
+          (cd "$dir" && sha256sum E4GO.exe > E4GO.exe.sha256)
+          files=("$dir/E4GO.exe" "$dir/E4GO.exe.sha256" "$dir/LICENSE" "$dir/THIRD-PARTY-NOTICES.md")
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$exe" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$exe" \
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
               --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
               --title "E4GO Toolkit $GITHUB_REF_NAME" \
-              --notes "Pre-release: not yet tested on real Windows 10 or 11. Turn on Read-only mode in Settings before trying it. The EXE is unsigned, so Windows may warn you."
+              --notes "Pre-release: not yet tested on real Windows 10 or 11. Turn on Read-only mode in Settings before trying it. The EXE is unsigned, so Windows may warn you. Check your download against E4GO.exe.sha256."
           fi
