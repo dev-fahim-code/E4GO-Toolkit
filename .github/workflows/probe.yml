@@ -7,43 +7,6 @@ permissions:
   contents: read
 
 jobs:
-  del-links:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    steps:
-      - name: Does the batch temp cleanup follow links out of the folder?
-        shell: pwsh
-        run: |
-          foreach ($case in 'junction', 'dir-symlink', 'nested-junction', 'hidden-junction', 'file-symlink') {
-              $root = "C:\probe\$case"
-              $temp = "$root\temp"
-              $victim = "$root\victim"
-              New-Item -ItemType Directory -Force $temp, "$temp\sub", $victim | Out-Null
-              Set-Content "$victim\keep.txt" 'x'
-              Set-Content "$temp\old.tmp" 'x'
-              $link = "$temp\link"
-              switch ($case) {
-                  'junction'        { cmd /c mklink /J $link $victim }
-                  'dir-symlink'     { cmd /c mklink /D $link $victim }
-                  'nested-junction' { $link = "$temp\sub\link"; cmd /c mklink /J $link $victim }
-                  'hidden-junction' { cmd /c mklink /J $link $victim; cmd /c attrib +h +s $link /l }
-                  'file-symlink'    { $link = "$temp\link.txt"; cmd /c mklink $link "$victim\keep.txt" }
-              }
-              $isLink = [bool]((Get-Item -LiteralPath $link -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)
-              # Same two commands as tools/E4GO_v1.1.1.bat lines 830-831 and 857-858.
-              cmd /c "del /q /f /s `"$temp\*`" >nul 2>&1"
-              $afterDel = Test-Path "$victim\keep.txt"
-              $ran = -not (Test-Path "$temp\old.tmp")
-              cmd /c "for /d %i in (`"$temp\*`") do rd /s /q `"%i`" >nul 2>&1"
-              $afterRd = Test-Path "$victim\keep.txt"
-              "::notice title=del-probe ${{ matrix.os }}::$case link=$isLink ran=$ran outsideFileSurvivedDel=$afterDel survivedRd=$afterRd"
-          }
-          exit 0
-
   app-start:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -51,9 +14,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          ref: dotnet-10
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
       - run: >-
           dotnet publish src/E4GO.App/E4GO.App.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
@@ -62,7 +26,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
           $start = Get-Date
-          $p = Start-Process 'src/E4GO.App/bin/Release/net8.0-windows/win-x64/publish/E4GO.exe' -PassThru
+          $p = Start-Process 'src/E4GO.App/bin/Release/net10.0-windows/win-x64/publish/E4GO.exe' -PassThru
           Start-Sleep -Seconds 30
           $p.Refresh()
           "::notice title=app::running=$(-not $p.HasExited) responding=$($p.Responding) window='$($p.MainWindowTitle)'"
