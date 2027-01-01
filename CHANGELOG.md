@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.1 — not yet released
+## 1.3.1 — 2027-01-02
 
 ### Security and safety
 - winget is started by its full path, taken from Microsoft's registered App Installer package. PATH is no longer searched. An elevated run uses only the copy under `Program Files\WindowsApps`.
